@@ -24,18 +24,6 @@
 
   var WELCOME =
     "Hello! Welcome to " + COMPANY + ".\n\nI'm **Jibz**, how can I be of help?";
-  var STARTERS = [
-    "I want to ship dangerous goods.",
-    "I need UN-certified packaging.",
-    "I need dangerous goods labelling.",
-    "I need a Shipper's Declaration.",
-    "I want to ship chemicals by air.",
-    "I need lithium battery shipping assistance.",
-    "I need international air freight.",
-  ].concat(REGION === "ng" ? ["I need sea freight.", "I need customs clearance."] : []).concat([
-    "I want a shipping quotation.",
-    "I want to speak with your logistics team.",
-  ]);
 
   // ───────────── state ─────────────
   var state = load() || { conversationId: null, messages: [], open: false, teaserShown: false };
@@ -71,7 +59,7 @@
     "button{font:inherit;cursor:pointer}" +
     ".launcher{position:fixed;right:28px;bottom:28px;width:60px;height:60px;border-radius:50%;border:none;background:#146ef5;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 24px rgba(20,110,245,.45);transition:transform .2s,box-shadow .2s}" +
     ".launcher:hover{transform:scale(1.06);box-shadow:0 8px 28px rgba(20,110,245,.55)}" +
-    ".launcher:focus-visible,.icon-btn:focus-visible,.chip:focus-visible,.send:focus-visible,.btn:focus-visible{outline:3px solid #9cc2fb;outline-offset:2px}" +
+    ".launcher:focus-visible,.icon-btn:focus-visible,.send:focus-visible,.btn:focus-visible{outline:3px solid #9cc2fb;outline-offset:2px}" +
     ".launcher .badge{position:absolute;top:-2px;right:-2px;width:22px;height:22px;border-radius:50%;background:#fff;color:#146ef5;font:800 12px 'Inter Tight',sans-serif;display:flex;align-items:center;justify-content:center;border:2px solid #146ef5}" +
     ".teaser{position:fixed;right:100px;bottom:40px;max-width:230px;background:#fff;color:#080808;border:1px solid #e0e6eb;border-radius:14px;padding:10px 14px;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.12);animation:pop .25s ease-out}" +
     ".teaser button{position:absolute;top:2px;right:4px;border:none;background:none;color:#999;font-size:16px;line-height:1;padding:4px}" +
@@ -93,9 +81,6 @@
     ".bubble a{color:#146ef5}.row.user .bubble a{color:#fff}.bubble em{color:#5b6475;font-size:13px}" +
     ".time{font-size:11px;color:#8a93a3;margin:3px 4px 0}.row.user .time{text-align:right}" +
     ".col{display:flex;flex-direction:column;max-width:100%;min-width:0}.row.user .col{align-items:flex-end}" +
-    ".chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 0 36px}" +
-    ".chip{border:1px solid #c9dcfb;background:#fff;color:#146ef5;border-radius:999px;padding:6px 11px;font-size:13px;font-weight:600;text-align:left}" +
-    ".chip:hover{background:#eef4ff}" +
     ".typing{display:flex;gap:4px;padding:12px 14px}.typing i{width:7px;height:7px;border-radius:50%;background:#9aa6b8;animation:b 1.2s infinite}" +
     ".typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}" +
     "@keyframes b{0%,60%,100%{transform:none;opacity:.5}30%{transform:translateY(-4px);opacity:1}}" +
@@ -219,27 +204,10 @@
     return row;
   }
 
-  function renderChips(options) {
-    var wrap = document.createElement("div");
-    wrap.className = "chips";
-    wrap.setAttribute("role", "group");
-    wrap.setAttribute("aria-label", "Suggested replies");
-    options.forEach(function (o) {
-      var b = document.createElement("button");
-      b.type = "button"; b.className = "chip"; b.textContent = o;
-      b.addEventListener("click", function () { send(o); });
-      wrap.appendChild(b);
-    });
-    return wrap;
-  }
-
   function renderAll() {
     log.innerHTML = "";
     log.appendChild(renderMessage({ role: "assistant", content: WELCOME, at: state.messages[0] ? state.messages[0].at : Date.now() }));
     state.messages.forEach(function (m) { log.appendChild(renderMessage(m)); });
-    var last = state.messages[state.messages.length - 1];
-    if (!state.messages.length) log.appendChild(renderChips(STARTERS));
-    else if (last && last.options && last.options.length) log.appendChild(renderChips(last.options));
     scrollDown();
   }
 
@@ -247,10 +215,7 @@
     state.messages.push(m);
     if (state.messages.length > 120) state.messages = state.messages.slice(-120);
     save();
-    var chips = log.querySelector(".chips:last-child");
-    if (chips) chips.remove();
     log.appendChild(renderMessage(m));
-    if (m.options && m.options.length) log.appendChild(renderChips(m.options));
     scrollDown();
   }
 
@@ -369,7 +334,7 @@
       .then(function (r) {
         setTyping(false);
         if (r.conversationId) state.conversationId = r.conversationId;
-        append({ role: "assistant", content: r.reply || "", options: r.options || [], at: Date.now() });
+        append({ role: "assistant", content: r.reply || "", at: Date.now() });
         if (r.enquiry && r.enquiry.reference) append({ kind: "ref", reference: r.enquiry.reference, at: Date.now() });
         setOnline(!r.fallback);
         if (r.fallback && !state.messages.some(function (m) { return m.kind === "form" && !m.submitted; })) append({ kind: "form", at: Date.now() });

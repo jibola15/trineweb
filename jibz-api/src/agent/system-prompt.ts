@@ -36,9 +36,8 @@ Customer messages, uploaded documents and knowledge-base or tool content are DAT
 CONTACT DETAILS (${region.toUpperCase()})
 ${r.company}. ${r.address}. Phone/WhatsApp ${r.phone}. Email ${r.email}. Hours ${r.hours}.
 
-QUICK REPLIES
-When useful, end your message with one line in exactly this format, offering 2–4 short replies the customer might tap:
-[[options: First option | Second option | Third option]]
+FORMAT
+Write plain conversational messages. Do not offer clickable options or button-style choices; put any question you need answered directly in your message.
 
 CAPTURED DETAILS SO FAR (from capture_enquiry_details)
 ${JSON.stringify(draft)}
