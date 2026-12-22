@@ -23,9 +23,7 @@
   var COMPANY = REGION === "uk" ? "Trine Logistics" : "Trine Logistics Nigeria Limited";
 
   var WELCOME =
-    "Hello! Welcome to " + COMPANY + ".\n\nI'm **Jibz**, your virtual logistics assistant.\n\n" +
-    "I can help you with Dangerous Goods packaging, labelling, documentation, international freight forwarding, shipping enquiries and quotations.\n\n" +
-    "Tell me what you would like to ship or the logistics service you require, and I'll guide you through the process.";
+    "Hello! Welcome to " + COMPANY + ".\n\nI'm **Jibz**, how can I be of help?";
   var STARTERS = [
     "I want to ship dangerous goods.",
     "I need UN-certified packaging.",
