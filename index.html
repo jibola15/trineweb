@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Trine Logistics | Dangerous Goods Specialists</title>
+    <meta
+      name="description"
+      content="Trine Logistics — dangerous goods packaging, DGSA consultancy, and HAZMAT freight specialists in Nigeria and the United Kingdom." />
+    <link rel="canonical" href="https://trinelogistics.com/" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700;800&family=Urbanist:wght@400;500;600&display=swap"
+      rel="stylesheet" />
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+      }
+      body {
+        font-family: "Urbanist", sans-serif;
+        background: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+      }
+      .card {
+        background: #fff;
+        border-radius: 24px;
+        border: 1px solid #e0e6eb;
+        padding: 48px 40px;
+        max-width: 420px;
+        width: calc(100% - 32px);
+        text-align: center;
+        box-shadow: 0 8px 40px rgba(20, 110, 245, 0.08);
+      }
+      .logo {
+        height: 64px;
+        width: auto;
+        margin: 0 auto 28px;
+        display: block;
+      }
+      h1 {
+        font-family: "Inter Tight", sans-serif;
+        font-weight: 800;
+        font-size: 22px;
+        color: #080808;
+        margin: 0 0 8px;
+      }
+      p {
+        color: #666;
+        font-size: 15px;
+        margin: 0 0 28px;
+        line-height: 1.6;
+      }
+      .spinner {
+        width: 36px;
+        height: 36px;
+        border: 3px solid #e0e6eb;
+        border-top-color: #146ef5;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+        margin: 0 auto 20px;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .status {
+        font-size: 13px;
+        color: #999;
+        margin: 0;
+      }
+      .manual-links {
+        margin-top: 24px;
+        padding-top: 20px;
+        border-top: 1px solid #e0e6eb;
+      }
+      .manual-links p {
+        font-size: 13px;
+        color: #aaa;
+        margin-bottom: 12px;
+      }
+      .btn-row {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 20px;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        border: none;
+        transition: opacity 0.2s;
+      }
+      .btn:hover {
+        opacity: 0.85;
+      }
+      .btn-ng {
+        background: #146ef5;
+        color: #fff;
+      }
+      .btn-uk {
+        background: #f7f7f7;
+        color: #333;
+        border: 1px solid #e0e6eb;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card" id="card" style="display:none">
+      <img src="trine-logo6.png" alt="Trine Logistics" class="logo" />
+      <h1>Choose your region</h1>
+      <p>We couldn't detect your location automatically. Please select manually.</p>
+      <div class="manual-links">
+        <p>Or choose manually:</p>
+        <div class="btn-row">
+          <a
+            href="nigeria.html"
+            class="btn btn-ng"
+            onclick="saveRegion('nigeria')"
+            ><img src="https://flagcdn.com/24x18/ng.png" width="24" height="18" alt="Nigeria flag" style="vertical-align:middle;margin-right:6px;border-radius:2px;"> Nigeria</a
+          >
+          <a href="uk.html" class="btn btn-uk" onclick="saveRegion('uk')"
+            ><img src="https://flagcdn.com/24x18/gb.png" width="24" height="18" alt="UK flag" style="vertical-align:middle;margin-right:6px;border-radius:2px;"> United Kingdom</
+          >
+        </div>
+      </div>
+    </div>
+
+    <script>
+      function saveRegion(r) {
+        sessionStorage.setItem("trineRegion", r);
+      }
+
+      // If user already manually chose a region, respect it immediately
+      const saved = sessionStorage.getItem("trineRegion");
+      if (saved === "uk") {
+        location.replace("uk.html");
+      } else if (saved === "nigeria") {
+        location.replace("nigeria.html");
+      }
+
+      // African country codes → Nigeria site
+      const AFRICA = new Set([
+        "NG",
+        "GH",
+        "KE",
+        "ZA",
+        "ET",
+        "EG",
+        "TZ",
+        "UG",
+        "SN",
+        "CI",
+        "CM",
+        "BJ",
+        "TG",
+        "GN",
+        "ML",
+        "BF",
+        "NE",
+        "TD",
+        "CF",
+        "SS",
+        "SD",
+        "ER",
+        "DJ",
+        "SO",
+        "RW",
+        "BI",
+        "CD",
+        "CG",
+        "GA",
+        "GQ",
+        "SL",
+        "LR",
+        "GM",
+        "GW",
+        "CV",
+        "ST",
+        "MR",
+        "LY",
+        "TN",
+        "DZ",
+        "MA",
+        "MZ",
+        "ZM",
+        "ZW",
+        "BW",
+        "NA",
+        "LS",
+        "SZ",
+        "MW",
+        "AO",
+        "MG",
+        "MU",
+        "KM",
+        "SC",
+        "YT",
+        "RE",
+      ]);
+
+      const statusEl = document.getElementById("status");
+
+      async function detect() {
+        try {
+          // 60-second overall timeout guard
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 8000);
+
+          const res = await fetch("https://ipapi.co/json/", {
+            signal: controller.signal,
+          });
+          clearTimeout(timer);
+
+          if (!res.ok) throw new Error("API error");
+          const data = await res.json();
+
+          const cc = (data.country_code || "").toUpperCase();
+          statusEl.textContent =
+            "Region detected: " + (data.country_name || cc);
+
+          if (cc === "GB" || cc === "JE" || cc === "GG" || cc === "IM") {
+            saveRegion("uk");
+            location.replace("uk.html");
+          } else if (AFRICA.has(cc)) {
+            saveRegion("nigeria");
+            location.replace("nigeria.html");
+          } else {
+            // Determine nearest by continent
+            const continent = (data.continent_code || "").toUpperCase();
+            if (continent === "AF") {
+              saveRegion("nigeria");
+              location.replace("nigeria.html");
+            } else {
+              // Default rest of world to Nigeria
+              saveRegion("nigeria");
+              location.replace("nigeria.html");
+            }
+          }
+        } catch (err) {
+          // Detection failed — default to Nigeria
+          saveRegion("nigeria");
+          location.replace("nigeria.html");
+        }
+      }
+
+      detect();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,13 @@
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+
+# Dependencies and local state
+node_modules/
+.vercel/
+.pglite/
+
+# OS/editor
+.DS_Store
+Thumbs.db
