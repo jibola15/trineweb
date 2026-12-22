@@ -81,6 +81,7 @@
     ".avatar{width:38px;height:38px;border-radius:50%;background:#fff;color:#146ef5;display:flex;align-items:center;justify-content:center;font:800 17px 'Inter Tight',sans-serif;flex-shrink:0}" +
     ".avatar.sm{width:28px;height:28px;font-size:13px;background:#e8f0fe}" +
     ".ttl{flex:1;min-width:0}.ttl b{display:block;font:800 15px 'Inter Tight',sans-serif}.ttl span{font-size:12px;opacity:.9;display:flex;align-items:center;gap:5px}" +
+    ".ttl span[hidden]{display:none}" +
     ".dot{width:7px;height:7px;border-radius:50%;background:#4ade80}.dot.off{background:#fbbf24}" +
     ".icon-btn{border:none;background:transparent;color:#fff;width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center}" +
     ".icon-btn:hover{background:rgba(255,255,255,.16)}" +
@@ -120,7 +121,7 @@
     "@media (max-width:640px){.panel{right:0;bottom:0;width:100vw;height:100dvh;border-radius:0;border:none}.launcher{right:18px;bottom:18px}.teaser{right:88px;bottom:28px}}" +
     "@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}" +
     "</style>" +
-    '<button class="launcher" type="button" aria-label="Open chat with Jibz, Trine Logistics AI assistant" aria-expanded="false" aria-controls="jibz-panel">' + svg("chat", 26) + '<span class="badge" aria-hidden="true">J</span></button>';
+    '<button class="launcher" type="button" aria-label="Open chat with Jibz" aria-expanded="false" aria-controls="jibz-panel">' + svg("chat", 26) + '<span class="badge" aria-hidden="true">J</span></button>';
 
   var launcher = root.querySelector(".launcher");
   var panel, log, input, sendBtn, statusDot, statusText, toastBox, teaser;
@@ -130,10 +131,10 @@
     panel.className = "panel";
     panel.id = "jibz-panel";
     panel.setAttribute("role", "dialog");
-    panel.setAttribute("aria-label", "Jibz – Trine Logistics AI Assistant");
+    panel.setAttribute("aria-label", "Chat with Jibz");
     panel.innerHTML =
       '<div class="hdr"><div class="avatar" aria-hidden="true">J</div>' +
-      '<div class="ttl"><b>Jibz</b><span><i class="dot"></i><em style="font-style:normal" class="st">Trine Logistics AI Assistant</em></span></div>' +
+      '<div class="ttl"><b>Jibz</b><span class="stline" hidden><i class="dot off"></i><em style="font-style:normal" class="st"></em></span></div>' +
       '<button class="icon-btn" type="button" data-act="human" title="Speak to our team" aria-label="Speak to our team">' + svg("human") + "</button>" +
       '<button class="icon-btn" type="button" data-act="new" title="New conversation" aria-label="Start a new conversation">' + svg("refresh") + "</button>" +
       '<button class="icon-btn" type="button" data-act="min" title="Minimise" aria-label="Minimise chat">' + svg("min") + "</button>" +
@@ -267,7 +268,8 @@
 
   function setOnline(ok) {
     statusDot.className = "dot" + (ok ? "" : " off");
-    statusText.textContent = ok ? "Trine Logistics AI Assistant" : "Limited availability — leave a message";
+    statusText.textContent = ok ? "" : "Limited availability — leave a message";
+    statusText.parentNode.hidden = ok;
   }
 
   function toast(msg, retry) {
@@ -425,7 +427,7 @@
       if (panel) panel.style.display = "none";
       launcher.style.display = "flex";
       launcher.setAttribute("aria-expanded", "false");
-      launcher.setAttribute("aria-label", "Open chat with Jibz, Trine Logistics AI assistant");
+      launcher.setAttribute("aria-label", "Open chat with Jibz");
       launcher.innerHTML = svg("chat", 26) + '<span class="badge" aria-hidden="true">J</span>';
       hideWhatsAppOnMobile(false);
       launcher.focus();
