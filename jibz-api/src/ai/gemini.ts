@@ -2,6 +2,8 @@ import { ApiError, GoogleGenAI, type Content, type Part } from "@google/genai";
 import { AIUnavailableError, type AIProvider, type ChatMessage, type GenerateRequest, type GenerateResult } from "./types.js";
 
 const RETRYABLE = new Set([500, 502, 503, 504]);
+/** Time kept back for each fallback model still to be tried. */
+const RESERVE_MS = 7_000;
 /** Google's documented placeholder for function calls produced by a different model (no real thought signature). */
 const FOREIGN_SIGNATURE = "skip_thought_signature_validator";
 
@@ -29,8 +31,9 @@ function toContents(messages: ChatMessage[], model: string): Content[] {
 }
 
 /**
- * Gemini with automatic failover: the primary model gets two attempts on transient errors; on overload (503),
- * quota/rate limit (429) or timeout the next model in the list is tried. Total time is capped by budgetMs.
+ * Gemini with automatic failover: the primary model gets two attempts on transient errors; on overload (503) or
+ * quota/rate limit (429) the next model in the list is tried. A timeout moves on at once: retrying a slow model would
+ * use up budgetMs, which caps the total time, before the fallbacks get a turn.
  */
 export class GeminiProvider implements AIProvider {
   readonly name = "gemini";
@@ -55,7 +58,7 @@ export class GeminiProvider implements AIProvider {
         const remaining = deadline - Date.now();
         if (remaining < 3000) return this.fail(errors);
         try {
-          const result = await this.call(model, req, Math.min(this.timeoutMs, remaining));
+          const result = await this.call(model, req, Math.min(this.timeoutMs, Math.max(3000, remaining - RESERVE_MS * (order.length - 1 - i))));
           cooldownUntil.delete(model);
           return result;
         } catch (e) {
@@ -68,7 +71,7 @@ export class GeminiProvider implements AIProvider {
           else if (status === 404) cooldownUntil.set(model, Date.now() + 60 * 60_000);
           else if (status === 503 || timeout) cooldownUntil.set(model, Date.now() + 30_000);
           if (status === 400 || status === 401 || status === 403) return this.fail(errors);
-          if (status === 404 || status === 429) break; // model missing or its quota used up → next model
+          if (status === 404 || status === 429 || timeout) break; // model missing, out of quota or too slow → next model
           if (!(timeout || (status && RETRYABLE.has(status)))) return this.fail(errors);
           if (attempt + 1 < attempts) await new Promise((r) => setTimeout(r, 700 + Math.random() * 400));
         }

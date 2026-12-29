@@ -89,7 +89,7 @@
     ".card.err{border-color:#fecaca;background:#fef2f2;color:#7f1d1d}" +
     ".form{margin-left:36px;background:#fff;border:1px solid #e0e6eb;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}" +
     ".form input,.form textarea{width:100%;border:1px solid #d5dce4;border-radius:9px;padding:8px 10px;font-size:14px;color:#111}" +
-    ".form textarea{min-height:70px;resize:vertical}.form label.c{display:flex;gap:7px;font-size:12px;color:#555;align-items:flex-start}" +
+    ".form label.c input{width:auto;margin:2px 0 0;flex-shrink:0}.form textarea{min-height:70px;resize:vertical}.form label.c{display:flex;gap:7px;font-size:12px;color:#555;align-items:flex-start}" +
     ".btn{border:none;background:#146ef5;color:#fff;border-radius:10px;padding:9px 14px;font-weight:700;font-size:14px}.btn:disabled{opacity:.6}" +
     ".btn.ghost{background:#eef4ff;color:#146ef5}" +
     ".links{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.links a{font-size:13px;font-weight:600;color:#146ef5;background:#eef4ff;border-radius:8px;padding:5px 9px;text-decoration:none}" +
