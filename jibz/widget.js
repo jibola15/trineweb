@@ -93,13 +93,12 @@
     ".btn{border:none;background:#146ef5;color:#fff;border-radius:10px;padding:9px 14px;font-weight:700;font-size:14px}.btn:disabled{opacity:.6}" +
     ".btn.ghost{background:#eef4ff;color:#146ef5}" +
     ".links{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.links a{font-size:13px;font-weight:600;color:#146ef5;background:#eef4ff;border-radius:8px;padding:5px 9px;text-decoration:none}" +
-    ".foot{border-top:1px solid #e0e6eb;padding:10px 12px 8px;background:#fff}" +
+    ".foot{border-top:1px solid #e0e6eb;padding:10px 12px;background:#fff}" +
     ".inp{display:flex;gap:8px;align-items:flex-end}" +
     "textarea.msg{flex:1;resize:none;border:1px solid #d5dce4;border-radius:12px;padding:10px 12px;font-size:14.5px;line-height:1.4;max-height:120px;min-height:42px;color:#111;outline:none}" +
     "textarea.msg:focus{border-color:#146ef5;box-shadow:0 0 0 3px rgba(20,110,245,.15)}" +
     ".send{width:42px;height:42px;border:none;border-radius:12px;background:#146ef5;color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0}" +
     ".send:disabled{background:#a9c6f8;cursor:not-allowed}" +
-    ".note{font-size:11px;color:#8a93a3;margin-top:6px;line-height:1.35}" +
     ".toast{margin:0 12px 8px;background:#fef2f2;color:#991b1b;border:1px solid #fecaca;border-radius:10px;padding:8px 10px;font-size:13px;display:flex;gap:8px;align-items:center}" +
     ".toast button{margin-left:auto;border:none;background:#991b1b;color:#fff;border-radius:7px;padding:4px 9px;font-size:12px;font-weight:700}" +
     ".sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}" +
@@ -129,8 +128,7 @@
       '<div class="foot"><div class="inp">' +
       '<label class="sr" for="jibz-msg">Message Jibz</label>' +
       '<textarea id="jibz-msg" class="msg" rows="1" maxlength="' + MAX_CHARS + '" placeholder="Type your message…"></textarea>' +
-      '<button class="send" type="button" aria-label="Send message" disabled>' + svg("send") + "</button></div>" +
-      '<div class="note">Jibz is an AI assistant. Its answers are preliminary guidance, not compliance approval or a quote. Details you share are stored and used by ' + COMPANY + " to handle your enquiry.</div></div>";
+      '<button class="send" type="button" aria-label="Send message" disabled>' + svg("send") + "</button></div></div>";
     root.appendChild(panel);
     log = panel.querySelector(".log");
     input = panel.querySelector("textarea.msg");
