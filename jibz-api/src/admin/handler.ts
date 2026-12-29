@@ -2,11 +2,12 @@ import { z } from "zod";
 import { audit } from "../audit.js";
 import { clientIp, HttpError, readJson } from "../http.js";
 import { checkRateLimit, hashIp } from "../ratelimit.js";
+import { requestReset, resetPassword } from "./reset.js";
 import { validate, type Route } from "./route.js";
 import { airlineRoutes } from "./routes/airlines.js";
 import { settingsRoutes } from "./routes/settings.js";
 import { shipmentRoutes } from "./routes/shipments.js";
-import { userRoutes } from "./routes/users.js";
+import { Password, userRoutes } from "./routes/users.js";
 import { currentUser, hasRole, signIn, signOut } from "./session.js";
 
 const ROUTES: Route[] = [...shipmentRoutes, ...airlineRoutes, ...userRoutes, ...settingsRoutes];
@@ -40,7 +41,30 @@ async function login(req: Request): Promise<Response> {
   return reply({ user: result.user }, 200, { "Set-Cookie": result.cookie });
 }
 
-/** All /api/admin/* requests. Everything except /login requires a session with a sufficient role. */
+const Forgot = z.object({ email: z.string().trim().max(200).pipe(z.email("Enter a valid email address")) });
+const Reset = z.object({ token: z.string().max(200), password: Password });
+
+async function forgotPassword(req: Request): Promise<Response> {
+  const { email } = validate(Forgot, await readJson(req, 4_000));
+  const window = 15 * 60_000;
+  const [ip, account] = await Promise.all([
+    checkRateLimit(`forgot-ip:${hashIp(clientIp(req))}`, 10, window),
+    checkRateLimit(`forgot-user:${hashIp(email.toLowerCase())}`, 3, window),
+  ]);
+  if (!ip.allowed) return reply({ error: "Too many requests. Please wait 15 minutes." }, 429, { "Retry-After": "900" });
+  if (account.allowed) requestReset(email);
+  return reply({ ok: true });
+}
+
+async function newPassword(req: Request): Promise<Response> {
+  const { token, password } = validate(Reset, await readJson(req, 4_000));
+  const limit = await checkRateLimit(`reset-ip:${hashIp(clientIp(req))}`, 20, 15 * 60_000);
+  if (!limit.allowed) return reply({ error: "Too many requests. Please wait 15 minutes." }, 429, { "Retry-After": "900" });
+  await resetPassword(token, password);
+  return reply({ ok: true });
+}
+
+/** All /api/admin/* requests. Everything except signing in and resetting a password requires a session with a sufficient role. */
 export async function handleAdmin(req: Request): Promise<Response> {
   try {
     const url = new URL(req.url);
@@ -49,6 +73,8 @@ export async function handleAdmin(req: Request): Promise<Response> {
     url.searchParams.delete("__path");
     if (!sameOrigin(req)) return reply({ error: "Origin not allowed" }, 403);
     if (path === "/login" && req.method === "POST") return await login(req);
+    if (path === "/forgot-password" && req.method === "POST") return await forgotPassword(req);
+    if (path === "/reset-password" && req.method === "POST") return await newPassword(req);
     if (path === "/logout" && req.method === "POST") return reply({ ok: true }, 200, { "Set-Cookie": await signOut(req) });
 
     const user = await currentUser(req);

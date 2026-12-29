@@ -75,6 +75,7 @@ Check that the start-up line says `PGlite in-memory`, then use the sign-in it pr
 |---|---|
 | `POST /api/track` `{ "number": "TRN-2026-00001" }` | Public, rate limited, `ALLOWED_ORIGINS` only |
 | `/api/admin/login`, `/logout`, `/me` | Session cookie |
+| `/api/admin/forgot-password`, `/reset-password` | None; the emailed link works once, for 30 minutes, and is signed with `CRON_SECRET` |
 | `/api/admin/shipments` and `/:id`, `/:id/events`, `/:id/segments`, `/:id/sync` | By role |
 | `/api/admin/airlines`, `/users`, `/settings` | By role |
 | `POST /api/webhooks/17track`, `/cargoai` | Provider signature |

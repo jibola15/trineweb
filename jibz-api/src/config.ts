@@ -46,6 +46,8 @@ export const config = {
     return url.replace(/\/+$/, "");
   },
   get trackingPageUrl() { return env.TRACKING_PAGE_URL || "https://trinelogistics.com/track-shipment"; },
+  /** Dashboard address used in password reset emails. Fixed, never taken from the request, so a forged Host header cannot redirect the link. */
+  get adminUrl() { return env.ADMIN_URL || "https://trinelogistics.com/admin"; },
   get trackingEmailFrom() { return env.TRACKING_EMAIL_FROM || this.emailFrom; },
   get trackRateLimitPerMinute() { return int(env.TRACK_RATE_LIMIT_PER_MINUTE, 15); },
   get syncIntervalMinutes() { return int(env.SYNC_INTERVAL_MINUTES, 180); },

@@ -17,7 +17,7 @@ const { POST: hook17 } = await import("../api/webhooks/17track.js");
 const { GET: cron } = await import("../api/cron/sync-tracking.js");
 
 const ORIGIN = "https://api.test";
-const emails: { to: string[]; subject: string }[] = [];
+const emails: { to: string[]; subject: string; text: string }[] = [];
 const calls: string[] = [];
 let provider: (path: string, awb: string) => Response;
 let cookie = "";
@@ -86,6 +86,35 @@ describe("authentication", () => {
     expect((await admin("POST", "/shipments", input(), { cookie: viewer })).status).toBe(403);
     expect((await admin("DELETE", `/shipments/${s.id}`, { confirm: s.trackingNumber, reason: "test" }, { cookie: staff })).status).toBe(403);
     expect((await admin("GET", "/users", undefined, { cookie: staff })).status).toBe(403);
+  });
+  it("resets a forgotten password with a link that works once", async () => {
+    const anon = { cookie: "" };
+    const db = await getDb();
+    await db.insert(t.adminUsers).values((["forgot", "gone"] as const).map((n) => ({ email: `${n}@trine.test`, name: n, role: "staff" as const, passwordHash: "scrypt$x", isActive: n !== "gone" })));
+    const [u] = await db.update(t.adminUsers).set({ passwordHash: await hashPassword("a-long-password") }).where(eq(t.adminUsers.email, "forgot@trine.test")).returning();
+    const session = await login("forgot@trine.test");
+
+    // Unknown and deactivated accounts get the same answer but no email.
+    for (const email of ["nobody@trine.test", "gone@trine.test"]) expect(await admin("POST", "/forgot-password", { email }, anon)).toMatchObject({ status: 200, body: { ok: true } });
+    expect(await admin("POST", "/forgot-password", { email: "Forgot@trine.test" }, anon)).toMatchObject({ status: 200, body: { ok: true } });
+    await vi.waitFor(() => expect(emails).toHaveLength(1));
+    expect(emails[0]!.to).toEqual(["forgot@trine.test"]);
+    const token = /https:\/\/trinelogistics\.com\/admin#\/reset-password\?token=(\S+)/.exec(emails[0]!.text)![1]!;
+
+    const reset = (tok: string, password = "a-brand-new-password") => admin("POST", "/reset-password", { token: tok, password }, anon);
+    const [id, expires, sig] = token.split(".") as [string, string, string];
+    expect((await reset(token, "short")).status).toBe(400);
+    expect((await reset(`${id}.${Number(expires) + 60_000}.${sig}`)).status).toBe(400);
+    const [other] = await db.select().from(t.adminUsers).where(eq(t.adminUsers.email, "admin@trine.test"));
+    expect((await reset(`${other!.id}.${expires}.${sig}`)).status).toBe(400);
+    vi.useFakeTimers({ toFake: ["Date"], now: Number(expires) + 1 });
+    try { expect((await reset(token)).status).toBe(400); } finally { vi.useRealTimers(); }
+
+    expect((await reset(token)).status).toBe(200);
+    expect((await reset(token, "another-new-password")).status).toBe(400);
+    expect((await admin("GET", "/me", undefined, { cookie: session })).status).toBe(401);
+    expect((await admin("POST", "/login", { email: u!.email, password: "a-long-password" }, anon)).status).toBe(401);
+    expect((await admin("POST", "/login", { email: u!.email, password: "a-brand-new-password" }, anon)).status).toBe(200);
   });
   it("signs out for good", async () => {
     const c = await login("staff@trine.test");
