@@ -286,9 +286,9 @@ export const airlines = pgTable("airlines", {
   check("airlines_code_ck", sql`${t.airlineCode} ~ '^[A-Z0-9]{2,3}$'`),
 ]);
 
-/** One row per year; an atomic upsert hands out numbers, so simultaneous creates can never collide. */
+/** One row per month (YYYYMM, kept in the original "year" column); an atomic upsert hands out numbers, so simultaneous creates can never collide. */
 export const trackingCounters = pgTable("tracking_counters", {
-  year: integer("year").primaryKey(),
+  period: integer("year").primaryKey(),
   lastNumber: integer("last_number").notNull(),
 });
 
@@ -340,7 +340,7 @@ export const shipments = pgTable("shipments", {
   index("shipments_customer_idx").on(t.customerId),
   index("shipments_booking_idx").on(t.bookingDate),
   index("shipments_next_sync_idx").on(t.nextSyncAt),
-  check("shipments_tracking_number_ck", sql`${t.trackingNumber} ~ '^TRN-[0-9]{4}-[0-9]{5,}$'`),
+  check("shipments_tracking_number_ck", sql`${t.trackingNumber} ~ '^TRN-[0-9]{4}(0[1-9]|1[0-2])?-[0-9]{5,}$'`),
 ]);
 
 export const trackingEvents = pgTable("tracking_events", {

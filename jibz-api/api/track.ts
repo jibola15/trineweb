@@ -30,12 +30,12 @@ export async function POST(req: Request): Promise<Response> {
     let shipment;
     if (TRACKING_NUMBER.test(number)) shipment = await findByTrackingNumber(number);
     else if (ENQUIRY_REFERENCE.test(number)) {
-      return json(req, { code: "enquiry_reference", error: "That is an enquiry reference, not a tracking number. Tracking numbers look like TRN-2026-00001 and are issued when your shipment is booked." }, 400);
+      return json(req, { code: "enquiry_reference", error: "That is an enquiry reference, not a tracking number. Tracking numbers look like TRN-202612-00001 and are issued when your shipment is booked." }, 400);
     } else if (isIataAwb(awb) && (await awbSearchEnabled())) {
       const found = await findByAwb(awb);
       if (found.ambiguous) return json(req, { code: "ambiguous", error: "This air waybill covers more than one shipment. Please use your Trine tracking number." }, 409);
       shipment = found.shipment;
-    } else return json(req, { code: "invalid", error: "That does not look like a Trine tracking number. It should look like TRN-2026-00001." }, 400);
+    } else return json(req, { code: "invalid", error: "That does not look like a Trine tracking number. It should look like TRN-202612-00001." }, 400);
 
     if (!shipment) {
       // Tracking numbers are sequential, so guessing is limited more tightly than normal use.

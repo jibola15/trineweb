@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createHmac } from "node:crypto";
 import { hashPassword, verifyPassword } from "../src/admin/password.js";
 import { awbError, checkDigitOk, normalizeAwb } from "../src/shipments/awb.js";
-import { normalizeTrackingNumber, TRACKING_NUMBER } from "../src/shipments/numbers.js";
+import { currentPeriod, normalizeTrackingNumber, TRACKING_NUMBER } from "../src/shipments/numbers.js";
 import { mapStatus } from "../src/tracking/status-map.js";
 import { parseLocal } from "../src/tracking/time.js";
 import { parseCargoAiWebhook, verifyCargoAiSignature } from "../src/tracking/providers/cargoai.js";
@@ -10,10 +10,16 @@ import { parse17TrackWebhook, verify17TrackSignature } from "../src/tracking/pro
 
 describe("numbers and AWBs", () => {
   it("normalises what customers type", () => {
-    expect(normalizeTrackingNumber(" trn 2026 00001 ")).toBe("TRN-2026-00001");
-    expect(TRACKING_NUMBER.test("TRN-2026-00001")).toBe(true);
+    expect(normalizeTrackingNumber(" trn 202612 00001 ")).toBe("TRN-202612-00001");
+    expect(TRACKING_NUMBER.test("TRN-202612-00001")).toBe(true);
+    expect(TRACKING_NUMBER.test("TRN-2026-00001")).toBe(true); // earlier format
+    expect(TRACKING_NUMBER.test("TRN-202613-00001")).toBe(false);
     expect(TRACKING_NUMBER.test("TRN-NG-26-000001")).toBe(false);
     expect(normalizeAwb("235 1234 5675")).toBe("235-12345675");
+  });
+  it("takes the month from Nigerian time", () => {
+    expect(currentPeriod(Date.parse("2026-12-31T22:59:00Z"))).toBe(202612);
+    expect(currentPeriod(Date.parse("2026-12-31T23:00:00Z"))).toBe(202701);
   });
   it("applies each airline's AWB rules", () => {
     const rules = { awbPrefixes: ["057", "074"], awbFormat: "###-########" };

@@ -1,0 +1,2 @@
+ALTER TABLE "shipments" DROP CONSTRAINT "shipments_tracking_number_ck";--> statement-breakpoint
+ALTER TABLE "shipments" ADD CONSTRAINT "shipments_tracking_number_ck" CHECK ("shipments"."tracking_number" ~ '^TRN-[0-9]{4}(0[1-9]|1[0-2])?-[0-9]{5,}$');

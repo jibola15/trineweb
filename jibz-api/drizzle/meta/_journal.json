@@ -15,6 +15,13 @@
       "when": 1798559118646,
       "tag": "0001_shipment_tracking",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798581634211,
+      "tag": "0002_monthly_tracking_numbers",
+      "breakpoints": true
     }
   ]
 }

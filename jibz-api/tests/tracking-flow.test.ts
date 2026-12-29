@@ -12,6 +12,7 @@ const { getDb } = await import("../src/db/client.js");
 const t = await import("../src/db/schema.js");
 const { hashPassword } = await import("../src/admin/password.js");
 const { handleAdmin } = await import("../src/admin/handler.js");
+const { currentPeriod, nextTrackingNumber } = await import("../src/shipments/numbers.js");
 const { POST: track } = await import("../api/track.js");
 const { POST: hook17 } = await import("../api/webhooks/17track.js");
 const { GET: cron } = await import("../api/cron/sync-tracking.js");
@@ -124,11 +125,16 @@ describe("authentication", () => {
 });
 
 describe("creating shipments", () => {
+  it("restarts the numbering each month", async () => {
+    expect(await nextTrackingNumber(203001)).toBe("TRN-203001-00001");
+    expect(await nextTrackingNumber(203001)).toBe("TRN-203001-00002");
+    expect(await nextTrackingNumber(203002)).toBe("TRN-203002-00001");
+  });
   it("gives simultaneous shipments unique, well-formed numbers", async () => {
     const made = await Promise.all(Array.from({ length: 12 }, () => create({ airlineAwb: "" })));
     const numbers = made.map((s) => s.trackingNumber);
     expect(new Set(numbers).size).toBe(12);
-    for (const n of numbers) expect(n).toMatch(new RegExp(`^TRN-${new Date().getUTCFullYear()}-\\d{5}$`));
+    for (const n of numbers) expect(n).toMatch(new RegExp(`^TRN-${currentPeriod()}-\\d{5}$`));
   });
   it("validates input and the airline's AWB format, and reuses the customer record", async () => {
     expect((await admin("POST", "/shipments", input({ airlineAwb: "157-12345675" }))).body.error).toMatch(/start with 235/);
