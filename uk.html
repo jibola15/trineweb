@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" prefix="og: https://ogp.me/ns#">
+<html lang="en" prefix="og: https://ogp.me/ns#" class="scroll-pt-[72px]">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -605,11 +605,6 @@
             >About</a
           >
           <a
-            href="track-shipment?region=uk"
-            class="nav-link text-[15px] font-semibold text-primary transition-colors"
-            >Track Shipment</a
-          >
-          <a
             href="#contact"
             class="nav-link text-[15px] font-medium text-gray-700 hover:text-primary transition-colors"
             >Contact</a
@@ -693,10 +688,39 @@
         </button>
       </div>
 
+      <!-- Shipment tracking bar (always visible) -->
+      <div class="bg-body/80 border-t border-stroke px-4 sm:px-6 py-2">
+        <form
+          id="track-form"
+          action="track-shipment"
+          method="get"
+          role="search"
+          class="max-w-3xl mx-auto bg-white rounded-2xl border border-stroke shadow-lg shadow-primary/10 p-2 flex gap-2">
+          <input type="hidden" name="region" value="uk" />
+          <label for="track-number" class="sr-only">Tracking number</label>
+          <input
+            id="track-number"
+            name="number"
+            type="text"
+            required
+            maxlength="60"
+            autocomplete="off"
+            autocapitalize="characters"
+            spellcheck="false"
+            placeholder="TRN-2026-00001"
+            class="flex-1 min-w-0 border border-stroke rounded-xl px-4 py-2.5 text-base text-title placeholder:text-gray-400" />
+          <button
+            type="submit"
+            class="shrink-0 bg-primary hover:bg-primary-dark text-white font-semibold text-sm sm:text-base px-5 sm:px-7 py-2.5 rounded-xl transition-colors disabled:opacity-70 uppercase tracking-wide">
+            Track<span class="hidden sm:inline"> Shipment</span>
+          </button>
+        </form>
+      </div>
+
       <!-- Mobile Menu -->
       <div
         id="mobile-menu"
-        class="lg:hidden bg-white border-t border-stroke px-6 pb-5">
+        class="lg:hidden bg-white border-t border-stroke px-6 pb-5 max-h-[calc(100vh-9rem)] overflow-y-auto">
         <nav class="flex flex-col gap-1 pt-3">
           <a
             href="#services"
@@ -717,11 +741,6 @@
             href="#about"
             class="mobile-link py-2.5 text-[15px] font-medium text-gray-700 hover:text-primary border-b border-stroke/50"
             >About</a
-          >
-          <a
-            href="track-shipment?region=uk"
-            class="mobile-link py-2.5 text-[15px] font-semibold text-primary border-b border-stroke/50"
-            >Track Shipment</a
           >
           <a
             href="#contact"
@@ -753,7 +772,7 @@
     <!-- ═══════════════════════════════ HERO ═══════════════════════════════ -->
     <section
       id="hero"
-      class="hero-bg grid-dots pt-32 pb-20 md:pt-40 md:pb-28 min-h-screen flex items-center">
+      class="hero-bg grid-dots pt-48 pb-20 md:pt-56 md:pb-28 min-h-screen flex items-center">
       <!-- Floating blobs -->
       <div class="shape w-96 h-96 bg-primary top-10 right-0"></div>
       <div class="shape w-64 h-64 bg-blue-300 bottom-20 left-10"></div>

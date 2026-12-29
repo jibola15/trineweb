@@ -11,7 +11,7 @@
   const message = document.getElementById("track-message");
   const results = document.getElementById("track-results");
   const button = form.querySelector("button");
-  const buttonLabel = button.textContent.trim();
+  const buttonLabel = button.innerHTML;
   const intro = results.innerHTML;
 
   const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -121,7 +121,7 @@
     } catch (e) {
       if (mine === latest) { results.innerHTML = intro; showError("We could not reach the tracking service. Check your connection and try again."); }
     } finally {
-      if (mine === latest) { button.disabled = false; button.textContent = buttonLabel; }
+      if (mine === latest) { button.disabled = false; button.innerHTML = buttonLabel; }
     }
   }
   // Keeps the address shareable and safe to reload.
