@@ -9,6 +9,7 @@
   },
   "scripts": {
     "dev": "tsx scripts/dev-server.ts",
+    "build": "node scripts/build-site.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",

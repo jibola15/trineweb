@@ -10,7 +10,7 @@ The existing website is unchanged except for **one `<script>` line** in `nigeria
 newTrine/
 ├── nigeria.html, uk.html, index.html   existing site (current host) — + 1 script tag each
 ├── jibz/widget.js                      chat widget, uploaded with the site (~30 KB, no dependencies)
-└── jibz-api/                           backend, deployed to Vercel — DO NOT upload to the website host
+└── jibz-api/                           backend; Vercel builds it together with the website (project `trineweb`)
     ├── api/                            HTTP endpoints (Vercel Functions)
     ├── src/ai/                         provider layer: gemini.ts, mock.ts (add OpenAI/Ollama/etc. here)
     ├── src/agent/                      system prompt, tools (function calling), output guards, chat loop
@@ -96,14 +96,13 @@ npm run db:seed           # loads the regulatory reference register
 ```
 
 **3. Vercel**
-- New Project → import this folder (Root Directory: `jibz-api`). No framework preset and no build command are needed.
+- One project, `trineweb`, serves the website, the API and `/admin`. It imports the whole repository with Root Directory `jibz-api`; `scripts/build-site.mjs` collects the website from the parent folder into `dist/`. Every push to `main` publishes everything.
+- New page or image folders must be added to `scripts/build-site.mjs`; new `.html` and image files in the repository root are picked up automatically.
 - Add every variable from `.env.example` in Project → Settings → Environment Variables. Set `CRON_SECRET` and `IP_HASH_SALT` to random values (`openssl rand -hex 32`).
 - Deploy, then open `https://<project>.vercel.app/api/health`. It should show `"ok": true`, `"apiKeySet": true` and `"resendKeySet": true`.
 
 **4. Website**
-- In `nigeria.html` and `uk.html`, set `data-api="https://<project>.vercel.app"` on the Jibz script tag.
-- Upload `nigeria.html`, `uk.html` and the `jibz/` folder to the current host. **Do not upload `jibz-api/`.**
-- Test first on a staging copy of the site; add its origin to `ALLOWED_ORIGINS`.
+- The pages call the API at the address in their `data-api` attributes (`https://trineweb.vercel.app`). Any other domain serving the pages must be listed in `ALLOWED_ORIGINS`.
 
 ### Configuration
 

@@ -1,6 +1,0 @@
-# The website only. The API in jibz-api/ is deployed separately.
-jibz-api
-CLAUDE.md
-.claude
-.env
-.env.*

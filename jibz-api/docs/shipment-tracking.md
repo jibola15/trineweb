@@ -20,9 +20,8 @@ Do these in order. The migration must run before the new API is deployed.
 1. **Migrate the database:** in `jibz-api`, run `npm run db:migrate`. This also adds the eight initial airlines.
 2. **Create the first administrator:** `npm run admin:create -- you@example.com "Your Name"`. The password is printed once. Add other staff under **Users** in the dashboard. Running the command again for the same email resets the password.
 3. **Set environment variables** in Vercel (see `.env.example`, “Shipment tracking”). None is mandatory: without them, tracking works with manual updates.
-4. **Deploy the API**, then open `https://<api-host>/admin` and sign in.
-5. **Publish the website files:** `track-shipment.html`, `tracking/`, `nigeria.html` and `uk.html`.
-6. Create a real shipment, look it up on the website, and check the customer email arrives.
+4. **Deploy:** push to `main`. Vercel publishes the website, API and dashboard together. Then open `https://trineweb.vercel.app/admin` and sign in.
+5. Create a real shipment, look it up on the website, and check the customer email arrives.
 
 ## Activating live airline data
 

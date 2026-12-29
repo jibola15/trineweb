@@ -1,6 +1,6 @@
 /*
- * Shipment tracking for track-shipment.html. Talks to POST /api/track (jibz-api on Vercel).
- *   <script src="tracking/track.js" data-api="https://jibz-api.vercel.app" defer></script>
+ * Shipment tracking for track-shipment.html. Talks to POST /api/track (the API in jibz-api/).
+ *   <script src="tracking/track.js" data-api="https://trineweb.vercel.app" defer></script>
  * Everything shown comes from that response and is escaped before display.
  */
 (function () {
