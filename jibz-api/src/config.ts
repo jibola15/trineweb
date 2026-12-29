@@ -31,6 +31,24 @@ export const config = {
   get allowedOrigins() { return list(env.ALLOWED_ORIGINS); },
   get cronSecret() { return env.CRON_SECRET ?? ""; },
   get ipHashSalt() { return env.IP_HASH_SALT ?? "jibz"; },
+
+  // ── Shipment tracking ──
+  get isProduction() { return env.VERCEL_ENV === "production"; },
+  /** Provider for airlines set to "default". Anything unrecognised means manual updates only. */
+  get trackingProvider() { return (env.TRACKING_PROVIDER ?? "manual").trim().toLowerCase(); },
+  get track17ApiKey() { return env.TRACK17_API_KEY ?? ""; },
+  get cargoaiApiKey() { return env.CARGOAI_API_KEY ?? ""; },
+  /** Simulated airline data for development. Always off in production. */
+  get trackingMock() { return env.TRACKING_MOCK === "true" && !this.isProduction; },
+  /** Public URL of this API, used for provider callbacks. */
+  get publicApiUrl() {
+    const url = env.PUBLIC_API_URL || (env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${env.VERCEL_PROJECT_PRODUCTION_URL}` : "");
+    return url.replace(/\/+$/, "");
+  },
+  get trackingPageUrl() { return env.TRACKING_PAGE_URL || "https://trinelogistics.com/track-shipment"; },
+  get trackingEmailFrom() { return env.TRACKING_EMAIL_FROM || this.emailFrom; },
+  get trackRateLimitPerMinute() { return int(env.TRACK_RATE_LIMIT_PER_MINUTE, 15); },
+  get syncIntervalMinutes() { return int(env.SYNC_INTERVAL_MINUTES, 180); },
   recipients(team: Team): string[] {
     const key = { sales: "NOTIFY_SALES", dg: "NOTIFY_DG", freight: "NOTIFY_FREIGHT", technical: "NOTIFY_TECHNICAL", general: "NOTIFY_GENERAL" }[team];
     const r = list(env[key]);

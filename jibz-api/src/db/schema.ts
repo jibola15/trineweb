@@ -1,8 +1,9 @@
-// Stage 1 schema. Stage 2–3 tables (admin_users, roles, uploaded_documents, quotations,
+// Stage 1 schema plus shipment tracking (admin_users onwards). Stage 2–3 tables (uploaded_documents, quotations,
 // quotation_items, knowledge_base, knowledge_sources, regulatory_reviews) are added in later migrations.
 import { sql } from "drizzle-orm";
 import {
-  boolean, index, integer, jsonb, numeric, pgEnum, pgSequence, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid,
+  type AnyPgColumn, boolean, check, date, index, integer, jsonb, numeric, pgEnum, pgSequence, pgTable, primaryKey, text, time, timestamp,
+  uniqueIndex, uuid,
 } from "drizzle-orm/pg-core";
 
 const ts = (name: string) => timestamp(name, { withTimezone: true });
@@ -161,6 +162,9 @@ export const escalations = pgTable("escalations", {
 export const emailNotifications = pgTable("email_notifications", {
   id: uuid("id").primaryKey().defaultRandom(),
   enquiryId: uuid("enquiry_id").references(() => enquiries.id, { onDelete: "cascade" }),
+  // Shipment notifications: the key (one per status) stops the same milestone being emailed twice.
+  shipmentId: uuid("shipment_id").references((): AnyPgColumn => shipments.id, { onDelete: "cascade" }),
+  notificationKey: text("notification_key"),
   toAddresses: text("to_addresses").array().notNull(),
   subject: text("subject").notNull(),
   bodyHtml: text("body_html").notNull(),
@@ -171,7 +175,10 @@ export const emailNotifications = pgTable("email_notifications", {
   providerId: text("provider_id"),
   createdAt: created(),
   sentAt: ts("sent_at"),
-}, (t) => [index("email_status_idx").on(t.status, t.createdAt)]);
+}, (t) => [
+  index("email_status_idx").on(t.status, t.createdAt),
+  uniqueIndex("email_shipment_notification_uq").on(t.shipmentId, t.notificationKey),
+]);
 
 export const regulatoryReferences = pgTable("regulatory_references", {
   id: text("id").primaryKey(),
@@ -220,3 +227,185 @@ export const auditLogs = pgTable("audit_logs", {
   details: jsonb("details"),
   createdAt: created(),
 }, (t) => [index("audit_entity_idx").on(t.entity, t.entityId)]);
+
+// ── Shipment tracking ────────────────────────────────────────────────────────
+
+export const adminRole = pgEnum("admin_role", ["admin", "staff", "viewer"]);
+export const shipmentType = pgEnum("shipment_type", ["air_freight", "ocean_freight", "road_freight", "dangerous_goods", "other"]);
+export const shipmentStatus = pgEnum("shipment_status", [
+  "booking_confirmed", "shipment_received", "processing", "ready_for_dispatch", "departed_origin", "in_transit",
+  "arrived_transit_hub", "arrived_destination", "customs_clearance", "ready_for_collection", "delivered",
+  "delayed", "exception", "cancelled",
+]);
+// "default" = whatever TRACKING_PROVIDER is set to.
+export const trackingProvider = pgEnum("tracking_provider", ["default", "17track", "cargoai", "direct", "manual"]);
+// "mock" rows can only be created by the development provider and are never served as live data.
+export const trackingSource = pgEnum("tracking_source", ["manual", "17track", "cargoai", "direct", "mock"]);
+export const syncStatus = pgEnum("sync_status", ["success", "no_data", "subscribed", "skipped", "failed"]);
+
+export const adminUsers = pgTable("admin_users", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  email: text("email").notNull(),
+  name: text("name").notNull(),
+  passwordHash: text("password_hash").notNull(),
+  role: adminRole("role").notNull().default("staff"),
+  isActive: boolean("is_active").notNull().default(true),
+  lastLoginAt: ts("last_login_at"),
+  createdAt: created(),
+  updatedAt: updated(),
+}, (t) => [uniqueIndex("admin_users_email_uq").on(sql`lower(${t.email})`)]);
+
+export const adminSessions = pgTable("admin_sessions", {
+  // SHA-256 of the cookie token: a leaked table does not leak usable sessions.
+  tokenHash: text("token_hash").primaryKey(),
+  userId: uuid("user_id").notNull().references(() => adminUsers.id, { onDelete: "cascade" }),
+  expiresAt: ts("expires_at").notNull(),
+  createdAt: created(),
+}, (t) => [index("admin_sessions_user_idx").on(t.userId), index("admin_sessions_expires_idx").on(t.expiresAt)]);
+
+export const appSettings = pgTable("app_settings", {
+  key: text("key").primaryKey(),
+  value: jsonb("value").notNull(),
+  updatedAt: updated(),
+});
+
+export const airlines = pgTable("airlines", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  airlineName: text("airline_name").notNull(),
+  airlineCode: text("airline_code").notNull(),
+  trackingProvider: trackingProvider("tracking_provider").notNull().default("default"),
+  // Three-digit IATA prefixes; empty = any prefix accepted.
+  awbPrefixes: text("awb_prefixes").array().notNull().default(sql`'{}'::text[]`),
+  // Mask for the full number: # is a digit, everything else is literal.
+  awbFormat: text("awb_format").notNull().default("###-########"),
+  isActive: boolean("is_active").notNull().default(true),
+  createdAt: created(),
+  updatedAt: updated(),
+}, (t) => [
+  uniqueIndex("airlines_code_uq").on(t.airlineCode),
+  check("airlines_code_ck", sql`${t.airlineCode} ~ '^[A-Z0-9]{2,3}$'`),
+]);
+
+/** One row per year; an atomic upsert hands out numbers, so simultaneous creates can never collide. */
+export const trackingCounters = pgTable("tracking_counters", {
+  year: integer("year").primaryKey(),
+  lastNumber: integer("last_number").notNull(),
+});
+
+export const shipments = pgTable("shipments", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  trackingNumber: text("tracking_number").notNull(),
+  customerId: uuid("customer_id").references(() => customers.id, { onDelete: "set null" }),
+  customerName: text("customer_name").notNull(),
+  customerCompany: text("customer_company"),
+  customerEmail: text("customer_email"),
+  customerPhone: text("customer_phone"),
+  customerReference: text("customer_reference"),
+  airlineId: uuid("airline_id").references(() => airlines.id, { onDelete: "restrict" }),
+  // Master AWB. Several shipments may share one (consolidation); the House AWB then tells them apart.
+  airlineAwb: text("airline_awb"),
+  houseAwb: text("house_awb"),
+  shipmentType: shipmentType("shipment_type").notNull().default("air_freight"),
+  originCountry: text("origin_country").notNull(),
+  origin: text("origin").notNull(),
+  destinationCountry: text("destination_country").notNull(),
+  destination: text("destination").notNull(),
+  // Optional IATA codes: they let airline events be told apart as origin / transit hub / destination.
+  originAirport: text("origin_airport"),
+  destinationAirport: text("destination_airport"),
+  bookingDate: date("booking_date").notNull(),
+  estimatedArrival: date("estimated_arrival"),
+  // Latest arrival estimate reported by the airline; shown as an estimate, never as an event.
+  airlineEta: ts("airline_eta"),
+  currentStatus: shipmentStatus("current_status").notNull().default("booking_confirmed"),
+  description: text("description"),
+  // Never returned by the public API.
+  internalNotes: text("internal_notes"),
+  notifyCustomer: boolean("notify_customer").notNull().default(true),
+  isTest: boolean("is_test").notNull().default(false),
+  lastEventAt: ts("last_event_at"),
+  lastSyncedAt: ts("last_synced_at"),
+  nextSyncAt: ts("next_sync_at"),
+  syncFailures: integer("sync_failures").notNull().default(0),
+  createdBy: uuid("created_by").references(() => adminUsers.id, { onDelete: "set null" }),
+  deletedAt: ts("deleted_at"),
+  createdAt: created(),
+  updatedAt: updated(),
+}, (t) => [
+  uniqueIndex("shipments_tracking_number_uq").on(t.trackingNumber),
+  uniqueIndex("shipments_house_awb_uq").on(t.airlineAwb, t.houseAwb).where(sql`${t.houseAwb} is not null and ${t.deletedAt} is null`),
+  index("shipments_awb_idx").on(t.airlineAwb),
+  index("shipments_status_idx").on(t.currentStatus),
+  index("shipments_airline_idx").on(t.airlineId),
+  index("shipments_customer_idx").on(t.customerId),
+  index("shipments_booking_idx").on(t.bookingDate),
+  index("shipments_next_sync_idx").on(t.nextSyncAt),
+  check("shipments_tracking_number_ck", sql`${t.trackingNumber} ~ '^TRN-[0-9]{4}-[0-9]{5,}$'`),
+]);
+
+export const trackingEvents = pgTable("tracking_events", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  shipmentId: uuid("shipment_id").notNull().references(() => shipments.id, { onDelete: "cascade" }),
+  // Null = informational airline message that does not change the shipment status.
+  status: shipmentStatus("status"),
+  location: text("location"),
+  eventDescription: text("event_description").notNull(),
+  remarks: text("remarks"),
+  // Local date and time where the event happened, with its UTC offset ("+01:00"); occurred_at is used for ordering.
+  eventDate: date("event_date").notNull(),
+  eventTime: time("event_time"),
+  utcOffset: text("utc_offset"),
+  occurredAt: ts("occurred_at").notNull(),
+  source: trackingSource("source").notNull(),
+  customerVisible: boolean("customer_visible").notNull().default(true),
+  externalEventId: text("external_event_id"),
+  createdBy: uuid("created_by").references(() => adminUsers.id, { onDelete: "set null" }),
+  createdAt: created(),
+}, (t) => [
+  index("tracking_events_shipment_idx").on(t.shipmentId, t.occurredAt),
+  uniqueIndex("tracking_events_external_uq").on(t.shipmentId, t.externalEventId),
+]);
+
+export const shipmentSegments = pgTable("shipment_segments", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  shipmentId: uuid("shipment_id").notNull().references(() => shipments.id, { onDelete: "cascade" }),
+  airlineId: uuid("airline_id").references(() => airlines.id, { onDelete: "restrict" }),
+  // Set when this leg travels on a different AWB from the shipment's own.
+  airlineAwb: text("airline_awb"),
+  origin: text("origin").notNull(),
+  destination: text("destination").notNull(),
+  flightNumber: text("flight_number"),
+  departureDate: ts("departure_date"),
+  departureActual: boolean("departure_actual").notNull().default(false),
+  arrivalDate: ts("arrival_date"),
+  arrivalActual: boolean("arrival_actual").notNull().default(false),
+  segmentStatus: text("segment_status").notNull().default("planned"),
+  source: trackingSource("source").notNull().default("manual"),
+  externalKey: text("external_key"),
+  createdAt: created(),
+  updatedAt: updated(),
+}, (t) => [
+  index("segments_shipment_idx").on(t.shipmentId, t.departureDate),
+  index("segments_awb_idx").on(t.airlineAwb),
+  uniqueIndex("segments_external_uq").on(t.shipmentId, t.externalKey),
+  check("segments_status_ck", sql`${t.segmentStatus} in ('planned', 'departed', 'arrived', 'cancelled')`),
+]);
+
+export const trackingSyncLogs = pgTable("tracking_sync_logs", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  shipmentId: uuid("shipment_id").references(() => shipments.id, { onDelete: "cascade" }),
+  provider: text("provider").notNull(),
+  trigger: text("trigger").notNull(),
+  syncStatus: syncStatus("sync_status").notNull(),
+  eventsAdded: integer("events_added").notNull().default(0),
+  errorMessage: text("error_message"),
+  syncedAt: ts("synced_at").notNull().defaultNow(),
+}, (t) => [index("sync_logs_shipment_idx").on(t.shipmentId, t.syncedAt), index("sync_logs_status_idx").on(t.syncStatus, t.syncedAt)]);
+
+/** AWBs already registered with a provider. Registration costs credits, and shipments can share an AWB. */
+export const trackingRegistrations = pgTable("tracking_registrations", {
+  provider: trackingSource("provider").notNull(),
+  awb: text("awb").notNull(),
+  registeredAt: ts("registered_at").notNull().defaultNow(),
+  expiresAt: ts("expires_at"),
+}, (t) => [primaryKey({ columns: [t.provider, t.awb] })]);

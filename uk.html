@@ -583,7 +583,7 @@
         </a>
 
         <!-- Desktop Nav -->
-        <nav class="hidden md:flex items-center gap-8">
+        <nav class="hidden lg:flex items-center gap-4 xl:gap-8 whitespace-nowrap">
           <a
             href="#services"
             class="nav-link text-[15px] font-medium text-gray-700 hover:text-primary transition-colors"
@@ -605,13 +605,18 @@
             >About</a
           >
           <a
+            href="track-shipment?region=uk"
+            class="nav-link text-[15px] font-semibold text-primary transition-colors"
+            >Track Shipment</a
+          >
+          <a
             href="#contact"
             class="nav-link text-[15px] font-medium text-gray-700 hover:text-primary transition-colors"
             >Contact</a
           >
         </nav>
 
-        <div class="hidden md:flex items-center gap-3">
+        <div class="hidden lg:flex items-center gap-3 whitespace-nowrap">
           <!-- Country Switcher -->
           <div class="relative" id="country-switcher">
             <button
@@ -665,7 +670,7 @@
           </div>
           <a
             href="tel:+447919894569"
-            class="flex items-center gap-1.5 text-[13px] font-semibold text-gray-600 hover:text-primary transition-colors">
+            class="hidden xl:flex items-center gap-1.5 text-[13px] font-semibold text-gray-600 hover:text-primary transition-colors">
             <i data-lucide="phone" class="w-4 h-4"></i>
             Call Us
           </a>
@@ -679,7 +684,7 @@
         <!-- Mobile hamburger -->
         <button
           id="menu-btn"
-          class="md:hidden p-2 rounded-lg hover:bg-gray-100 transition-colors"
+          class="lg:hidden p-2 rounded-lg hover:bg-gray-100 transition-colors"
           aria-label="Toggle menu">
           <i
             data-lucide="menu"
@@ -691,7 +696,7 @@
       <!-- Mobile Menu -->
       <div
         id="mobile-menu"
-        class="md:hidden bg-white border-t border-stroke px-6 pb-5">
+        class="lg:hidden bg-white border-t border-stroke px-6 pb-5">
         <nav class="flex flex-col gap-1 pt-3">
           <a
             href="#services"
@@ -712,6 +717,11 @@
             href="#about"
             class="mobile-link py-2.5 text-[15px] font-medium text-gray-700 hover:text-primary border-b border-stroke/50"
             >About</a
+          >
+          <a
+            href="track-shipment?region=uk"
+            class="mobile-link py-2.5 text-[15px] font-semibold text-primary border-b border-stroke/50"
+            >Track Shipment</a
           >
           <a
             href="#contact"

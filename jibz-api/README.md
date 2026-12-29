@@ -1,5 +1,7 @@
 # Jibz – Trine Logistics AI Assistant · Stage 1
 
+> This backend also runs shipment tracking and its admin dashboard. See [docs/shipment-tracking.md](docs/shipment-tracking.md).
+
 The website's chat assistant: Gemini-powered chat, a knowledge base, DG and freight enquiry capture, shipment volume calculation, enquiry references and email escalation.
 
 The existing website is unchanged except for **one `<script>` line** in `nigeria.html` and `uk.html`.

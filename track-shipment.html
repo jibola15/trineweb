@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Track Your Shipment | Trine Logistics</title>
+    <meta
+      name="description"
+      content="Track your freight, cargo or dangerous goods shipment with Trine Logistics. Enter your tracking number to see its latest status, location and estimated arrival." />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://trinelogistics.com/track-shipment" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Urbanist:wght@300;400;500;600;700;800&family=Inter+Tight:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              primary: "#146ef5",
+              "primary-dark": "#0e5acc",
+              body: "#e9ecf2",
+              stroke: "#e0e6eb",
+              background: "#f7f7f7",
+              title: "#080808",
+            },
+            fontFamily: {
+              primary: ["Urbanist", "sans-serif"],
+              title: ['"Inter Tight"', "sans-serif"],
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      :root {
+        -webkit-text-size-adjust: 100%;
+        --color--body-color: #e9ecf2;
+        --font-family--primary-font: Urbanist, sans-serif;
+        --color--body-text-color: #333;
+        --font-family--title-font: "Inter Tight", sans-serif;
+        --color--title-color: #080808;
+        --color--white-color: #fff;
+        --section-gap--medium: 100px;
+        --section-gap--extra-large: 140px;
+        --section-gap--large: 120px;
+        --section-gap--small: 80px;
+        --section-gap--extra-small: 60px;
+        --color--primary-color: #146ef5;
+        --color--background-color: #f7f7f7;
+        --color--stroke-color: #e0e6eb;
+        --color--transparent: transparent;
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+        min-height: 100%;
+      }
+      body {
+        margin: 0;
+        background-color: var(--color--body-color);
+        font-family: var(--font-family--primary-font);
+        color: var(--color--body-text-color);
+        font-size: 18px;
+        line-height: 1.5;
+      }
+      h1,
+      h2,
+      h3,
+      h4 {
+        font-family: var(--font-family--title-font);
+        color: var(--color--title-color);
+        line-height: 1.15;
+      }
+      .section-gap {
+        padding-top: var(--section-gap--medium);
+        padding-bottom: var(--section-gap--medium);
+      }
+      .section-gap-lg {
+        padding-top: var(--section-gap--large);
+        padding-bottom: var(--section-gap--large);
+      }
+      .section-gap-sm {
+        padding-top: var(--section-gap--small);
+        padding-bottom: var(--section-gap--small);
+      }
+      .section-gap-xs {
+        padding-top: var(--section-gap--extra-small);
+        padding-bottom: var(--section-gap--extra-small);
+      }
+
+      /* Nav */
+      #navbar {
+        transition:
+          background 0.3s,
+          box-shadow 0.3s;
+      }
+      #navbar.scrolled {
+        background: rgba(255, 255, 255, 0.98) !important;
+        box-shadow: 0 1px 24px rgba(20, 110, 245, 0.08);
+      }
+
+      /* Hero gradient */
+      .hero-bg {
+        background: linear-gradient(
+          135deg,
+          #f0f5ff 0%,
+          #e9ecf2 60%,
+          #d6e4fd 100%
+        );
+        position: relative;
+        overflow: hidden;
+      }
+      .hero-bg::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+          ellipse 70% 60% at 70% 40%,
+          rgba(20, 110, 245, 0.1) 0%,
+          transparent 70%
+        );
+        pointer-events: none;
+      }
+
+      /* Grid dot pattern */
+      .grid-dots {
+        background-image: radial-gradient(
+          circle,
+          #146ef520 1px,
+          transparent 1px
+        );
+        background-size: 28px 28px;
+      }
+
+      /* Animated underline for nav links */
+      .nav-link {
+        position: relative;
+      }
+      .nav-link::after {
+        content: "";
+        position: absolute;
+        bottom: -2px;
+        left: 0;
+        width: 0;
+        height: 2px;
+        background: var(--color--primary-color);
+        transition: width 0.25s;
+      }
+      .nav-link:hover::after {
+        width: 100%;
+      }
+
+      /* Badge pill */
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(20, 110, 245, 0.1);
+        color: var(--color--primary-color);
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        padding: 5px 14px;
+        border-radius: 999px;
+        border: 1px solid rgba(20, 110, 245, 0.2);
+      }
+
+      /* Mobile menu */
+      #mobile-menu {
+        display: none;
+      }
+      #mobile-menu.open {
+        display: block;
+      }
+
+      /* Contact form */
+      input,
+      textarea,
+      select {
+        font-family: var(--font-family--primary-font);
+      }
+      input:focus,
+      textarea:focus {
+        outline: none;
+        border-color: var(--color--primary-color) !important;
+        box-shadow: 0 0 0 3px rgba(20, 110, 245, 0.12);
+      }
+
+      /* Scrollbar */
+      ::-webkit-scrollbar {
+        width: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #f0f0f0;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #146ef5;
+        border-radius: 3px;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ═══════════════════════════════ NAVBAR ═══════════════════════════════ -->
+    <header
+      id="navbar"
+      class="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-md border-b border-stroke">
+      <div
+        class="max-w-7xl mx-auto px-6 flex items-center justify-between h-16 md:h-20">
+        <!-- Logo -->
+        <a data-home="hero" href="nigeria.html#hero" class="flex items-center shrink-0">
+          <img
+            src="trine-logo6.png"
+            alt="Trine Logistics Nigeria Limited"
+            class="h-16 md:h-20 w-auto object-contain" />
+        </a>
+
+        <!-- Desktop Nav -->
+        <nav class="hidden lg:flex items-center gap-4 xl:gap-8 whitespace-nowrap">
+          <a
+            data-home="services" href="nigeria.html#services"
+            class="nav-link text-[15px] font-medium text-gray-700 hover:text-primary transition-colors"
+            >Services</a
+          >
+          <a
+            data-home="why-us" href="nigeria.html#why-us"
+            class="nav-link text-[15px] font-medium text-gray-700 hover:text-primary transition-colors"
+            >Why Us</a
+          >
+          <a
+            data-home="process" href="nigeria.html#process"
+            class="nav-link text-[15px] font-medium text-gray-700 hover:text-primary transition-colors"
+            >How It Works</a
+          >
+          <a
+            data-home="about" href="nigeria.html#about"
+            class="nav-link text-[15px] font-medium text-gray-700 hover:text-primary transition-colors"
+            >About</a
+          >
+          <a
+            href="track-shipment"
+            aria-current="page"
+            class="nav-link text-[15px] font-semibold text-primary"
+            >Track Shipment</a
+          >
+          <a
+            data-home="contact" href="nigeria.html#contact"
+            class="nav-link text-[15px] font-medium text-gray-700 hover:text-primary transition-colors"
+            >Contact</a
+          >
+        </nav>
+
+        <div class="hidden lg:flex items-center gap-3 whitespace-nowrap">
+          <!-- Country Switcher -->
+          <div class="relative" id="country-switcher">
+            <button id="switcher-btn" class="flex items-center gap-1.5 border border-stroke rounded-lg px-3 py-2 text-[13px] font-semibold text-gray-700 hover:bg-gray-50 transition-colors">
+              <img id="switcher-flag" src="https://flagcdn.com/20x15/ng.png" width="20" height="15" alt="Nigeria flag" style="border-radius:2px;flex-shrink:0;" /> Nigeria
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5" id="switcher-chevron"></i>
+            </button>
+            <div id="switcher-menu" class="hidden absolute right-0 top-full mt-2 bg-white border border-stroke rounded-xl shadow-xl overflow-hidden z-50" style="min-width:180px">
+              <button onclick="switchRegion('nigeria.html')" onmouseenter="previewFlag('ng')" onmouseleave="resetFlag()" class="w-full flex items-center gap-2.5 px-4 py-3 text-sm font-medium bg-primary/5 text-primary border-b border-stroke">
+                <img src="https://flagcdn.com/20x15/ng.png" width="20" height="15" alt="Nigeria flag" style="border-radius:2px;" /> Nigeria <i data-lucide="check" class="w-3.5 h-3.5 ml-auto"></i>
+              </button>
+              <button onclick="switchRegion('uk.html')" onmouseenter="previewFlag('gb')" onmouseleave="resetFlag()" class="w-full flex items-center gap-2.5 px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors">
+                <img src="https://flagcdn.com/20x15/gb.png" width="20" height="15" alt="UK flag" style="border-radius:2px;" /> United Kingdom
+              </button>
+            </div>
+          </div>
+          <a
+            data-contact="call" href="tel:+2348033559740"
+            class="hidden xl:flex items-center gap-1.5 text-[13px] font-semibold text-gray-600 hover:text-primary transition-colors">
+            <i data-lucide="phone" class="w-4 h-4"></i>
+            Call Us
+          </a>
+          <a
+            data-home="contact" href="nigeria.html#contact"
+            class="bg-primary hover:bg-primary-dark text-white text-[14px] font-semibold px-5 py-2.5 rounded-lg transition-colors">
+            Get a Quote
+          </a>
+        </div>
+
+        <!-- Mobile hamburger -->
+        <button
+          id="menu-btn"
+          class="lg:hidden p-2 rounded-lg hover:bg-gray-100 transition-colors"
+          aria-label="Toggle menu">
+          <i
+            data-lucide="menu"
+            class="w-6 h-6 text-gray-700"
+            id="menu-icon"></i>
+        </button>
+      </div>
+
+      <!-- Mobile Menu -->
+      <div
+        id="mobile-menu"
+        class="lg:hidden bg-white border-t border-stroke px-6 pb-5">
+        <nav class="flex flex-col gap-1 pt-3">
+          <a
+            data-home="services" href="nigeria.html#services"
+            class="mobile-link py-2.5 text-[15px] font-medium text-gray-700 hover:text-primary border-b border-stroke/50"
+            >Services</a
+          >
+          <a
+            data-home="why-us" href="nigeria.html#why-us"
+            class="mobile-link py-2.5 text-[15px] font-medium text-gray-700 hover:text-primary border-b border-stroke/50"
+            >Why Us</a
+          >
+          <a
+            data-home="process" href="nigeria.html#process"
+            class="mobile-link py-2.5 text-[15px] font-medium text-gray-700 hover:text-primary border-b border-stroke/50"
+            >How It Works</a
+          >
+          <a
+            data-home="about" href="nigeria.html#about"
+            class="mobile-link py-2.5 text-[15px] font-medium text-gray-700 hover:text-primary border-b border-stroke/50"
+            >About</a
+          >
+          <a
+            href="track-shipment"
+            aria-current="page"
+            class="mobile-link py-2.5 text-[15px] font-semibold text-primary border-b border-stroke/50"
+            >Track Shipment</a
+          >
+          <a
+            data-home="contact" href="nigeria.html#contact"
+            class="mobile-link py-2.5 text-[15px] font-medium text-gray-700 hover:text-primary"
+            >Contact</a
+          >
+        </nav>
+        <a
+          data-home="contact" href="nigeria.html#contact"
+          class="mt-4 w-full block text-center bg-primary text-white text-[14px] font-semibold px-5 py-3 rounded-lg transition-colors hover:bg-primary-dark">
+          Get a Quote
+        </a>
+        <!-- Mobile Region Switcher -->
+        <div class="mt-3 flex rounded-xl overflow-hidden border border-stroke">
+          <button onclick="switchRegion('nigeria.html')" class="flex-1 flex items-center justify-center gap-2 py-2.5 text-sm font-semibold bg-primary text-white">
+            <span>🇳🇬</span> Nigeria
+          </button>
+          <button onclick="switchRegion('uk.html')" class="flex-1 flex items-center justify-center gap-2 py-2.5 text-sm font-semibold text-gray-600 hover:bg-gray-50 transition-colors">
+            <span>🇬🇧</span> United Kingdom
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- ═══════════════════════════════ SEARCH ═══════════════════════════════ -->
+      <section class="hero-bg grid-dots pt-32 pb-14 md:pt-40 md:pb-20">
+        <div class="relative max-w-3xl mx-auto px-6 text-center">
+          <div class="badge mb-5">
+            <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+            Shipment Tracking
+          </div>
+          <h1
+            class="font-title font-extrabold text-4xl md:text-5xl text-title mb-4">
+            Track Your Shipment
+          </h1>
+          <p class="text-gray-500 text-lg mb-8">
+            Enter your Trine Logistics tracking number to check the latest
+            status and movement of your shipment.
+          </p>
+          <form
+            id="track-form"
+            novalidate
+            class="bg-white rounded-2xl border border-stroke shadow-xl shadow-primary/10 p-3 flex flex-col sm:flex-row gap-3">
+            <label for="track-number" class="sr-only">Tracking number</label>
+            <input
+              id="track-number"
+              name="number"
+              type="text"
+              maxlength="60"
+              autocomplete="off"
+              autocapitalize="characters"
+              spellcheck="false"
+              placeholder="TRN-2026-00001"
+              aria-describedby="track-message"
+              class="flex-1 min-w-0 border border-stroke rounded-xl px-4 py-3.5 text-base text-title placeholder:text-gray-400" />
+            <button
+              type="submit"
+              class="bg-primary hover:bg-primary-dark text-white font-semibold text-base px-7 py-3.5 rounded-xl transition-colors disabled:opacity-70 uppercase tracking-wide">
+              Track Shipment
+            </button>
+          </form>
+          <div id="track-message" role="alert" class="mt-4 text-left"></div>
+        </div>
+      </section>
+
+      <!-- ═══════════════════════════════ RESULTS (tracking/track.js) ═══════════════════════════════ -->
+      <section
+        id="track-results"
+        class="scroll-mt-8 max-w-6xl mx-auto px-6 py-12 md:py-16">
+        <p class="text-center text-gray-500 text-base">
+          Can't find your tracking number?
+          <a
+            data-home="contact"
+            href="nigeria.html#contact"
+            class="text-primary font-semibold hover:underline"
+            >Contact our team</a
+          >
+        </p>
+      </section>
+    </main>
+
+    <!-- ═══════════════════════════════ FOOTER ═══════════════════════════════ -->
+    <footer class="bg-title text-white pt-16 pb-8">
+      <div class="max-w-7xl mx-auto px-6">
+        <div class="grid md:grid-cols-4 gap-10 pb-12 border-b border-white/10">
+          <!-- Services -->
+          <div>
+            <h5
+              class="font-title font-bold text-sm uppercase tracking-widest text-white/40 mb-4">
+              Services
+            </h5>
+            <ul class="space-y-2.5 text-sm text-white/60">
+              <li>
+                <a data-home="services" href="nigeria.html#services" class="hover:text-white transition-colors"
+                  >DG Packaging</a
+                >
+              </li>
+              <li>
+                <a data-home="services" href="nigeria.html#services" class="hover:text-white transition-colors"
+                  >DG Labelling & Marking</a
+                >
+              </li>
+              <li>
+                <a data-home="services" href="nigeria.html#services" class="hover:text-white transition-colors"
+                  >DG Documentation</a
+                >
+              </li>
+              <li>
+                <a data-home="services" href="nigeria.html#services" class="hover:text-white transition-colors"
+                  >Air Freight (IATA DGR)</a
+                >
+              </li>
+              <li>
+                <a data-home="services" href="nigeria.html#services" class="hover:text-white transition-colors"
+                  >Sea Freight (IMDG)</a
+                >
+              </li>
+              <li>
+                <a data-home="services" href="nigeria.html#services" class="hover:text-white transition-colors"
+                  >Land Transport</a
+                >
+              </li>
+            </ul>
+          </div>
+
+          <!-- Company -->
+          <div>
+            <h5
+              class="font-title font-bold text-sm uppercase tracking-widest text-white/40 mb-4">
+              Company
+            </h5>
+            <ul class="space-y-2.5 text-sm text-white/60">
+              <li>
+                <a data-home="about" href="nigeria.html#about" class="hover:text-white transition-colors"
+                  >About Us</a
+                >
+              </li>
+              <li>
+                <a data-home="why-us" href="nigeria.html#why-us" class="hover:text-white transition-colors"
+                  >Why Choose Us</a
+                >
+              </li>
+              <li>
+                <a data-home="process" href="nigeria.html#process" class="hover:text-white transition-colors"
+                  >How It Works</a
+                >
+              </li>
+              <li>
+                <a
+                  data-home="testimonials" href="nigeria.html#testimonials"
+                  class="hover:text-white transition-colors"
+                  >Testimonials</a
+                >
+              </li>
+              <li>
+                <a href="track-shipment" class="hover:text-white transition-colors"
+                  >Track Shipment</a
+                >
+              </li>
+              <li>
+                <a data-home="contact" href="nigeria.html#contact" class="hover:text-white transition-colors"
+                  >Contact Us</a
+                >
+              </li>
+            </ul>
+          </div>
+
+          <!-- Contact -->
+          <div>
+            <h5
+              class="font-title font-bold text-sm uppercase tracking-widest text-white/40 mb-4">
+              Contact
+            </h5>
+            <ul class="space-y-3 text-sm text-white/60">
+              <li class="flex items-start gap-2">
+                <i
+                  data-lucide="map-pin"
+                  class="w-4 h-4 mt-0.5 text-primary shrink-0"></i>
+                <span data-contact="address">SAHCO Complex Murtala Mohammed Airport Ikeja, Lagos, Nigeria</span>
+              </li>
+              <li class="flex items-center gap-2">
+                <i
+                  data-lucide="phone"
+                  class="w-4 h-4 text-primary shrink-0"></i>
+                <span data-contact="phone">+234 803 355 9740</span>
+              </li>
+              <li class="flex items-center gap-2">
+                <i data-lucide="mail" class="w-4 h-4 text-primary shrink-0"></i>
+                info@trinelogistics.com
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Bottom bar -->
+        <div
+          class="pt-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-sm text-white/30">
+          <p>
+            ©
+            <script>
+              document.write(new Date().getFullYear());
+            </script>
+            Trine Logistics. All rights reserved.
+          </p>
+          <div class="flex gap-5">
+            <a href="#" class="hover:text-white/60 transition-colors"
+              >Privacy Policy</a
+            >
+            <a href="#" class="hover:text-white/60 transition-colors"
+              >Terms of Service</a
+            >
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <script src="tracking/page.js"></script>
+    <script src="tracking/track.js" data-api="https://jibz-api.vercel.app" defer></script>
+  </body>
+</html>
