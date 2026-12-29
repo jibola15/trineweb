@@ -151,7 +151,7 @@ describe("tool schema portability", () => {
     const defs = toolDefinitions();
     defs.forEach((d) => walk(d.parameters));
     const submit = defs.find((d) => d.name === "submit_enquiry")!.parameters as { properties: Record<string, { description?: string }>; required: string[] };
-    expect(submit.required).toContain("customer_consent");
-    expect(submit.properties.customer_consent!.description).toMatch(/consent|agreed/);
+    expect(submit.required).toContain("summary");
+    expect(submit.properties.summary!.description).toMatch(/Factual summary/);
   });
 });

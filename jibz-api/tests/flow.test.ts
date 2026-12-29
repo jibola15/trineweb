@@ -46,11 +46,7 @@ describe("chat → capture → submit (DG enquiry)", () => {
     const calc = await say(id, tool("calculate_shipment_volume", { mode: "air", packages: [{ length_cm: 60, width_cm: 40, height_cm: 40, quantity: 4 }], total_gross_weight_kg: 120 }));
     expect(calc.reply).toMatch(/"volumetric_weight_kg":64/);
 
-    const noConsent = await say(id, tool("submit_enquiry", { reason: "dg_classification_needs_verification", quote_requested: true, customer_consent: false, summary: "Lithium battery import CN→NG", recommended_next_action: "Verify classification and quote" }));
-    expect(noConsent.reply).toMatch(/consent/);
-    expect(noConsent.enquiry).toBeUndefined();
-
-    const ok = await say(id, tool("submit_enquiry", { reason: "dg_classification_needs_verification", quote_requested: true, customer_consent: true, summary: "Lithium battery import CN→NG", recommended_next_action: "Verify classification and quote", preliminary_assessment: "Likely Class 9 per customer description; unverified." }));
+    const ok = await say(id, tool("submit_enquiry", { reason: "dg_classification_needs_verification", quote_requested: true, summary: "Lithium battery import CN→NG", recommended_next_action: "Verify classification and quote", preliminary_assessment: "Likely Class 9 per customer description; unverified." }));
     expect(ok.enquiry?.reference).toMatch(/^TRN-NG-\d{2}-000001$/);
 
     const db = await getDb();
@@ -63,6 +59,7 @@ describe("chat → capture → submit (DG enquiry)", () => {
     expect(cargo!.calculation).toMatchObject({ chargeable_weight_kg: 120 });
     const [cust] = await db.select().from(t.customers).where(eq(t.customers.id, enq!.customerId!));
     expect(cust!.email).toBe("ada@example.com");
+    expect(cust!.consentAt).toBeNull();
     const [esc] = await db.select().from(t.escalations).where(eq(t.escalations.enquiryId, enq!.id));
     expect(esc!.team).toBe("dg");
     const [mail] = await db.select().from(t.emailNotifications).where(eq(t.emailNotifications.enquiryId, enq!.id));
@@ -75,14 +72,20 @@ describe("chat → capture → submit (DG enquiry)", () => {
     expect(email.text).toMatch(/Customer: Do you handle lithium batteries\?/);
 
     const msgs = await db.select().from(t.conversationMessages).where(eq(t.conversationMessages.conversationId, id));
-    expect(msgs.filter((m) => m.role === "user")).toHaveLength(5);
+    expect(msgs.filter((m) => m.role === "user")).toHaveLength(4);
     expect(msgs.some((m) => m.toolName === "submit_enquiry")).toBe(true);
+  });
+
+  it("does not submit without a name and contact details", async () => {
+    const r = await say(undefined, tool("submit_enquiry", { reason: "formal_quotation_requested", quote_requested: true, summary: "Wants a quote for drums", recommended_next_action: "Prepare quote" }));
+    expect(r.reply).toMatch(/full_name is missing/);
+    expect(r.enquiry).toBeUndefined();
   });
 
   it("still confirms when email fails, and queues the email for retry", async () => {
     resendFails = true;
     const a = await say(undefined, tool("capture_enquiry_details", { customer: { full_name: "Bo", phone: "+44 7000 000000" }, enquiry_category: "freight" }));
-    const r = await say(a.conversationId, tool("submit_enquiry", { reason: "customer_requested_human", quote_requested: false, customer_consent: true, summary: "Wants a call back", recommended_next_action: "Call customer" }));
+    const r = await say(a.conversationId, tool("submit_enquiry", { reason: "customer_requested_human", quote_requested: false, summary: "Wants a call back", recommended_next_action: "Call customer" }));
     expect(r.enquiry?.reference).toMatch(/000002$/);
     expect(r.status).toBe("awaiting_human");
     const db = await getDb();

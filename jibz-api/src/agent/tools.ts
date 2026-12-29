@@ -93,11 +93,10 @@ export const TOOLS = {
   }),
 
   submit_enquiry: tool({
-    description: "Submit the enquiry to the Trine team (saves it, creates the enquiry reference and emails the right team). Use for quotation requests, escalations to a DG specialist or human, and anything you cannot answer confidently. Requires the customer's name, an email or phone number, and their consent to be contacted. Only tell the customer it was submitted if this returns submitted: true.",
+    description: "Submit the enquiry to the Trine team (saves it, creates the enquiry reference and emails the right team). Use for quotation requests, escalations to a DG specialist or human, and anything you cannot answer confidently. Requires the customer's name and an email or phone number. Do not use if the customer has said they don't want to be contacted. Only tell the customer it was submitted if this returns submitted: true.",
     schema: z.object({
       reason: z.enum(ESCALATION_REASONS),
       quote_requested: z.boolean(),
-      customer_consent: z.boolean().describe("true only if the customer agreed to Trine storing their details and contacting them"),
       summary: z.string().min(10).max(3000).describe("Factual summary of the conversation for the Trine team"),
       recommended_next_action: z.string().min(5).max(500),
       preliminary_assessment: z.string().max(2000).optional().describe("Your preliminary, unverified observations (clearly hedged)"),
@@ -105,7 +104,6 @@ export const TOOLS = {
     run: async (a, ctx) => {
       const c = ctx.draft.customer ?? {};
       const problems: string[] = [];
-      if (!a.customer_consent) problems.push("customer consent to store details and be contacted has not been given");
       if (!c.full_name) problems.push("customer.full_name is missing");
       if (!c.email && !c.phone) problems.push("customer.email or customer.phone is missing");
       if (problems.length) return { submitted: false, problems, instruction: "Ask the customer for the missing items (save them with capture_enquiry_details), then submit again." };

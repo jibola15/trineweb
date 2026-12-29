@@ -76,7 +76,8 @@ export async function submitEnquiry(input: SubmitInput): Promise<SubmitResult> {
     const existing = c.email ? await db.select({ id: t.customers.id }).from(t.customers).where(sql`lower(${t.customers.email}) = ${c.email.toLowerCase()}`).limit(1) : [];
     const customerValues = {
       fullName: c.full_name, company: c.company, email: c.email, phone: c.phone, country: c.country,
-      contactPreference: c.contact_preference, consentAt: new Date(), updatedAt: new Date(),
+      contactPreference: c.contact_preference, // Only the fallback form has a consent box; Jibz does not ask, so nothing is recorded for chat.
+      consentAt: input.source === "fallback_form" ? new Date() : undefined, updatedAt: new Date(),
     };
     if (existing[0]) {
       customerId = existing[0].id;
