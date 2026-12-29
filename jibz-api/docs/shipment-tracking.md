@@ -39,6 +39,8 @@ Provider keys only go in Vercel's environment variables. The dashboard's **Track
 
 **Direct airline APIs** need a contract with the airline. None is included. Add a client in `src/tracking/providers/direct.ts`.
 
+**DHL Express** uses ten-digit waybills, which the air cargo providers cannot look up. Staff add milestones, and the tracking page links to DHL's own live tracking (`src/shipments/courier.ts`). This applies to the airline named “DHL Express”.
+
 Neither integration has been run against a live account yet. Test one real AWB with each before relying on it.
 
 ## How updates work

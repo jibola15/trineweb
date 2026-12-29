@@ -155,6 +155,19 @@ describe("public tracking", () => {
     const raw = JSON.stringify(r.body);
     for (const secret of ["SECRET", "Ada", "example.com", "803 000", "Machine parts", s.id, "admin@trine"]) expect(raw).not.toContain(secret);
   });
+  it("accepts DHL Express waybills and links customers to DHL", async () => {
+    const { airline } = (await admin("POST", "/airlines", { airlineName: "DHL Express", airlineCode: "AJK", trackingProvider: "default", awbPrefixes: [], awbFormat: "###-########", isActive: true })).body;
+    expect((await admin("POST", "/shipments", input({ airlineId: airline.id, airlineAwb: "235-12345675" }))).body.error).toMatch(/10 digits/);
+    const s = await create({ airlineId: airline.id, airlineAwb: "12 3456 7890" });
+    expect(s.airlineAwb).toBe("1234567890");
+    expect((await search(s.trackingNumber)).body.shipment).toMatchObject({
+      airline: "DHL Express", awb: "1234567890", airlineDataPending: false,
+      courier: { name: "DHL", url: "https://www.dhl.com/ca-en/home/tracking.html?tracking-id=1234567890&submit=1" },
+    });
+    expect(calls).toEqual([]);
+    const other = await create({ airlineAwb: "235-99999990" });
+    expect((await search(other.trackingNumber)).body.shipment.courier).toBeNull();
+  });
   it("explains invalid, unknown and enquiry numbers", async () => {
     expect((await search("hello")).body.code).toBe("invalid");
     expect((await search("TRN-2020-99999")).status).toBe(404);

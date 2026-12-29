@@ -7,6 +7,7 @@ import { airlines, auditLogs, customers, emailNotifications, shipments, shipment
 import { HttpError } from "../http.js";
 import { notifyStatus } from "../notifications/shipment.js";
 import { awbError, checkDigitOk, isIataAwb, normalizeAwb } from "./awb.js";
+import { checkCourierWaybill } from "./courier.js";
 import { refreshCurrentStatus } from "./current-status.js";
 import type { CreateShipment, ManualEvent, Segment, ShipmentFields, ShipmentFilters } from "./input.js";
 import { nextTrackingNumber } from "./numbers.js";
@@ -42,6 +43,11 @@ async function checkAwb(airlineId: string | null | undefined, rawAwb: string | n
   const [airline] = airlineId ? await db.select().from(airlines).where(eq(airlines.id, airlineId)) : [];
   if (airlineId && !airline) throw new HttpError(400, "Unknown airline");
   if (!rawAwb) return { awb: null, warnings: [] as string[] };
+  const courier = airline && checkCourierWaybill(airline.airlineName, rawAwb);
+  if (courier) {
+    if ("error" in courier) throw new HttpError(400, courier.error);
+    return { awb: courier.waybill, warnings: [] as string[] };
+  }
   const awb = normalizeAwb(rawAwb);
   const error = airline && awbError(awb, airline.airlineName, airline);
   if (error) throw new HttpError(400, error);

@@ -9,7 +9,7 @@ export async function airlinesPage(el, { can, reload }) {
   mount(el, html`<div class="flex flex-wrap items-center justify-between gap-4 mb-6"><h1 class="font-title font-extrabold text-2xl text-title">Airlines</h1>${can("admin") && html`<button data-edit="" class="${css.primary}">Add airline</button>`}</div>
     <div class="${css.card} overflow-x-auto"><table class="w-full"><thead class="border-b border-stroke"><tr>${["Airline", "Code", "AWB format", "Tracking provider", "Integration", ""].map((h) => html`<th class="${css.th}">${h}</th>`)}</tr></thead>
     <tbody class="divide-y divide-stroke">${airlines.map((a) => html`<tr class="${a.isActive ? "" : "opacity-60"}"><td class="${css.td} font-semibold text-title">${a.airlineName}</td><td class="${css.td}">${a.airlineCode}</td>
-      <td class="${css.td}">${a.awbFormat}${a.awbPrefixes.length > 0 && html`<div class="text-gray-400">Starts ${a.awbPrefixes.join(", ")}</div>`}</td><td class="${css.td}">${PROVIDERS[a.trackingProvider]}</td>
+      <td class="${css.td}">${a.waybillHint ?? a.awbFormat}${!a.waybillHint && a.awbPrefixes.length > 0 && html`<div class="text-gray-400">Starts ${a.awbPrefixes.join(", ")}</div>`}</td><td class="${css.td}">${PROVIDERS[a.trackingProvider]}</td>
       <td class="${css.td}">${pill(...STATE[a.integration.state])}<div class="text-gray-400 mt-1 max-w-xs">${a.integration.detail}</div></td>
       <td class="${css.td}">${can("admin") && html`<button data-edit="${a.id}" class="${css.link}">Edit</button>`}</td></tr>`)}</tbody></table></div>`);
 

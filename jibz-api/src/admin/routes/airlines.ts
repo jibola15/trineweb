@@ -4,6 +4,7 @@ import { audit, changes } from "../../audit.js";
 import { getDb } from "../../db/client.js";
 import { airlines, shipments, trackingProvider } from "../../db/schema.js";
 import { HttpError } from "../../http.js";
+import { courierHint } from "../../shipments/courier.js";
 import { integrationStatus } from "../../tracking/providers/index.js";
 import { body, type Route } from "../route.js";
 
@@ -28,7 +29,10 @@ export const airlineRoutes: Route[] = [
     handle: async () => {
       const db = await getDb();
       const rows = await db.select().from(airlines).orderBy(asc(airlines.airlineName));
-      return { airlines: rows.map((a) => ({ ...a, integration: integrationStatus(a) })) };
+      return { airlines: rows.map((a) => {
+        const waybillHint = courierHint(a.airlineName);
+        return { ...a, waybillHint, integration: waybillHint && a.isActive ? { state: "manual", detail: "Updated by staff. Customers also get a link to DHL's tracking." } : integrationStatus(a) };
+      }) };
     },
   },
   {

@@ -43,7 +43,7 @@
     const [colours, name] = tone(s.status.code);
     const place = (label, p, align) => `<div class="min-w-0 ${align}"><p class="text-xs font-bold uppercase tracking-wide text-gray-400">${label}</p><p class="font-title font-bold text-title text-lg break-words">${esc(p.place)}</p><p class="text-sm text-gray-500">${esc(p.country)}</p></div>`;
     const facts = [
-      ["Airline", s.airline], ["Airline AWB number", s.awb], ["Shipment type", s.shipmentType], ["Booking date", day(s.bookingDate)],
+      [s.courier ? "Courier" : "Airline", s.airline], [s.courier ? "Waybill number" : "Airline AWB number", s.awb], ["Shipment type", s.shipmentType], ["Booking date", day(s.bookingDate)],
       ["Estimated arrival", s.status.code === "delivered" ? null : day(s.estimatedArrival) || "To be confirmed"], ["Last tracking update", stamp(s.lastUpdate)],
     ].filter((f) => f[1]);
     return `<div class="${CARD}">
@@ -53,7 +53,8 @@
         <span class="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-bold ${colours}">${icon(name, "w-4 h-4")}${esc(s.status.label)}</span>
       </div>
       <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-4 py-6 border-b border-stroke">${place("Origin", s.origin, "")}${icon("arrow-right", "w-5 h-5 text-primary")}${place("Destination", s.destination, "text-right")}</div>
-      <dl class="grid grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-5 pt-6">${facts.map((f) => `<div class="min-w-0"><dt class="text-xs font-bold uppercase tracking-wide text-gray-400">${f[0]}</dt><dd class="text-title font-semibold text-base mt-0.5 break-words">${esc(f[1])}</dd></div>`).join("")}</dl></div>`;
+      <dl class="grid grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-5 pt-6">${facts.map((f) => `<div class="min-w-0"><dt class="text-xs font-bold uppercase tracking-wide text-gray-400">${f[0]}</dt><dd class="text-title font-semibold text-base mt-0.5 break-words">${esc(f[1])}</dd></div>`).join("")}</dl>
+      ${s.courier ? `<a href="${esc(s.courier.url)}" target="_blank" rel="noopener noreferrer" class="mt-6 inline-flex items-center gap-2 bg-primary hover:bg-primary-dark text-white text-[15px] font-semibold px-5 py-3 rounded-lg transition-colors">Track live on ${esc(s.courier.name)}${icon("external-link", "w-4 h-4")}<span class="sr-only">(opens in a new tab)</span></a>` : ""}</div>`;
   }
 
   function progress(s) {

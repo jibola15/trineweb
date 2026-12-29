@@ -34,7 +34,7 @@ export async function shipmentForm(el, { id }) {
       ${section("Shipment", [
         field({ name: "shipmentType", label: "Shipment type", type: "select", value: s.shipmentType, options: Object.entries(TYPES) }),
         field({ name: "airlineId", label: "Airline", type: "select", value: s.airlineId, options: [["", "None"], ...choices.map((a) => [a.id, a.airlineName])], hint: " " }),
-        field({ name: "airlineAwb", label: "Airline AWB number (Master AWB)", value: s.airlineAwb, placeholder: "235-12345675" }),
+        field({ name: "airlineAwb", label: "Airline AWB or DHL waybill number", value: s.airlineAwb, placeholder: "235-12345675" }),
         field({ name: "houseAwb", label: "House AWB number", value: s.houseAwb, hint: "Only for consolidated shipments" }),
         !id && field({ name: "currentStatus", label: "Current status", type: "select", value: "booking_confirmed", options: Object.entries(STATUS) }),
         field({ name: "description", label: "Shipment description", type: "textarea", value: s.description, wide: true }),
@@ -46,7 +46,7 @@ export async function shipmentForm(el, { id }) {
   const select = $("[name=airlineId]", el);
   const showFormat = () => {
     const a = choices.find((x) => x.id === select.value);
-    select.nextElementSibling.textContent = a ? `AWB format ${a.awbFormat}${a.awbPrefixes.length ? `, starting ${a.awbPrefixes.join(" or ")}` : ""}` : "";
+    select.nextElementSibling.textContent = a?.waybillHint ? a.waybillHint : a ? `AWB format ${a.awbFormat}${a.awbPrefixes.length ? `, starting ${a.awbPrefixes.join(" or ")}` : ""}` : "";
   };
   select.addEventListener("change", showFormat);
   showFormat();

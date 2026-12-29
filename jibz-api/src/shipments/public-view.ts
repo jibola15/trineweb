@@ -2,6 +2,7 @@ import { and, asc, eq } from "drizzle-orm";
 import { getDb } from "../db/client.js";
 import { airlines, shipments, shipmentSegments, trackingEvents } from "../db/schema.js";
 import { airportName } from "./airports.js";
+import { courierTracking } from "./courier.js";
 import { liveShipment } from "./service.js";
 import { JOURNEY, journeyRank, SHIPMENT_TYPE_LABELS, STATUS_LABELS, type ShipmentStatus } from "./status.js";
 
@@ -40,11 +41,13 @@ export async function publicShipment(s: Shipment) {
     return [{ status, label: STATUS_LABELS[status], state }];
   });
 
+  const courier = courierTracking(airline?.name, s.airlineAwb);
   return {
     trackingNumber: s.trackingNumber,
     shipmentType: SHIPMENT_TYPE_LABELS[s.shipmentType],
     airline: airline?.name ?? null,
     awb: s.airlineAwb,
+    courier,
     origin: { place: s.origin, country: s.originCountry },
     destination: { place: s.destination, country: s.destinationCountry },
     bookingDate: s.bookingDate,
@@ -52,7 +55,7 @@ export async function publicShipment(s: Shipment) {
     status: { code: s.currentStatus, label: STATUS_LABELS[s.currentStatus] },
     lastUpdate: (s.lastEventAt ?? s.updatedAt).toISOString(),
     lastSyncedAt: s.lastSyncedAt?.toISOString() ?? null,
-    airlineDataPending: Boolean(s.airlineAwb) && !events.some((e) => e.source !== "manual"),
+    airlineDataPending: Boolean(s.airlineAwb) && !courier && !events.some((e) => e.source !== "manual"),
     isTestData: s.isTest || events.some((e) => e.source === "mock"),
     milestones,
     events: events.map((e) => ({
